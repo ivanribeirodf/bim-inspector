@@ -2,7 +2,7 @@
 
 Plataforma web para inspeção, análise e controle de qualidade de modelos BIM, com foco inicial em arquivos **IFC**.
 
-> Status: fase 1 do MVP (ambiente, repositório e infraestrutura). Ver o [plano de desenvolvimento](documentation/architecture.md#plano-de-desenvolvimento).
+> Status: fase 2 do MVP (CRUD de projetos). Ver o [plano de desenvolvimento](documentation/architecture.md#plano-de-desenvolvimento).
 
 ## Arquitetura
 
@@ -14,7 +14,7 @@ Plataforma web para inspeção, análise e controle de qualidade de modelos BIM,
 | `postgres`   | —             | PostgreSQL 17                              | 5432        | `pg_isready`                     |
 | `storage`    | —             | RustFS (armazenamento de objetos S3)       | 9000 / 9001 | `GET /health`                    |
 
-O `GET /api/v1/health` do backend verifica também o banco, o armazenamento e o BIM Engine. Responde `200` com `status: UP` quando tudo está no ar e `503` com `status: DEGRADED` e o detalhe de cada componente quando algo falha. A página inicial do frontend mostra esse status.
+O `GET /api/v1/health` do backend verifica também o banco, o armazenamento e o BIM Engine. Responde `200` com `status: UP` quando tudo está no ar e `503` com `status: DEGRADED` e o detalhe de cada componente quando algo falha. A aba "Status dos serviços" do frontend mostra esse status. A página inicial lista os projetos, com busca, criação, edição e exclusão (rotas em [documentation/api.md](documentation/api.md)).
 
 Mais detalhes em [documentation/architecture.md](documentation/architecture.md).
 
@@ -50,7 +50,7 @@ Suba só a infraestrutura com `docker compose up -d postgres storage` e rode cad
 ```bash
 cd backend
 mvn spring-boot:run
-mvn verify            # testes
+mvn verify            # testes (os de integração usam Testcontainers e precisam de Docker)
 ```
 
 **BIM Engine** (Python 3.12)
@@ -69,7 +69,7 @@ pytest                # testes
 cd frontend
 npm install
 npm run dev           # http://localhost:5173, com /api encaminhado para localhost:8080
-npm run lint && npm run build
+npm run lint && npm test && npm run build
 ```
 
 ## Estrutura do repositório
@@ -92,6 +92,5 @@ As migrações ficam em `database/migrations` e seguem o padrão do Flyway (`V<n
 
 ## Próximos passos
 
-1. Fase 2: CRUD de projetos (`/api/v1/projects`) e primeira migração de domínio.
-2. Fase 3: upload de IFC e gravação no armazenamento S3.
-3. Fase 4: integração backend ↔ BIM Engine com IfcOpenShell.
+1. Fase 3: upload de IFC e gravação no armazenamento S3.
+2. Fase 4: integração backend ↔ BIM Engine com IfcOpenShell.

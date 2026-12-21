@@ -49,6 +49,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npm test
       - run: npm run build
 
   compose:
@@ -58,6 +59,13 @@ jobs:
       - run: docker compose config -q
       - run: docker compose up -d --build --wait --wait-timeout 300
       - run: curl -fsS http://localhost:3000/api/v1/health
+      - name: CRUD de projetos pelo proxy do frontend
+        run: |
+          id=$(curl -fsS -X POST http://localhost:3000/api/v1/projects \
+            -H 'Content-Type: application/json' \
+            -d '{"name":"Projeto CI","code":"CI-001"}' | jq -r .id)
+          curl -fsS http://localhost:3000/api/v1/projects/$id | jq -e '.code == "CI-001"'
+          curl -fsS -X DELETE http://localhost:3000/api/v1/projects/$id
       - if: failure()
         run: docker compose logs
       - if: always()

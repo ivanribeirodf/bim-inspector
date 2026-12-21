@@ -24,6 +24,8 @@
 ### Frontend
 
 - React 19, TypeScript e Vite.
+- Rotas com React Router: `/projetos` (lista, busca e exclusão), `/projetos/novo`, `/projetos/:id/editar` e `/status`.
+- Testes com Vitest e Testing Library (`npm test`).
 - Em desenvolvimento, o Vite encaminha `/api` para `localhost:8080`.
 - No Docker, o Nginx serve o build estático e faz proxy de `/api/` para o backend (`infrastructure/docker/nginx/default.conf`).
 
@@ -32,6 +34,8 @@
 - Java 21, Spring Boot 3.5: Web, Data JPA, Validation, Actuator, Flyway e springdoc-openapi.
 - Pacote base `br.com.biminspector`, organizado por funcionalidade (`health`, depois `project`, `model`, `analysis`).
 - Configuração por variáveis de ambiente (`DB_URL`, `DB_USER`, `DB_PASSWORD`, `STORAGE_URL`, `BIM_ENGINE_URL`).
+- Projetos em `br.com.biminspector.project` (entidade JPA, repositório, serviço e controller); erros da API no formato RFC 9457 em `br.com.biminspector.common`.
+- Testes de integração com Testcontainers sobem um PostgreSQL real e validam as migrações e o mapeamento JPA (precisam de Docker).
 - `GET /api/v1/health` agrega a saúde do banco, do armazenamento e do BIM Engine.
 - `GET /actuator/health/liveness` é usado pelo health check do container, para que uma dependência fora do ar não derrube o backend.
 
@@ -55,8 +59,8 @@
 
 | Fase | Entrega                                 | Status      |
 | ---- | --------------------------------------- | ----------- |
-| 1    | Ambiente, repositório e infraestrutura  | Em revisão  |
-| 2    | CRUD de projetos e persistência         | A fazer     |
+| 1    | Ambiente, repositório e infraestrutura  | Concluída   |
+| 2    | CRUD de projetos e persistência         | Em revisão  |
 | 3    | Upload IFC e armazenamento S3           | A fazer     |
 | 4    | Integração Python/IfcOpenShell          | A fazer     |
 | 5    | Extração de propriedades e entidades    | A fazer     |
