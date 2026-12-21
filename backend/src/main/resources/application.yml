@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: bim-inspector-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/biminspector}
+    username: ${DB_USER:biminspector}
+    password: ${DB_PASSWORD:biminspector}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: ${UPLOAD_MAX_FILE_SIZE:500MB}
+      max-request-size: ${UPLOAD_MAX_FILE_SIZE:500MB}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+bim-inspector:
+  version: '@project.version@'
+  integrations:
+    storage-url: ${STORAGE_URL:http://localhost:9000}
+    storage-health-path: /health
+    bim-engine-url: ${BIM_ENGINE_URL:http://localhost:8000}
+    health-timeout: 2s
