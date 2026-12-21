@@ -1,0 +1,11 @@
+ISO-10303-21;
+HEADER;
+/* Modelo mínimo para os testes do upload */
+FILE_DESCRIPTION(('ViewDefinition [ReferenceView_V1.2]'),'2;1');
+FILE_NAME('minimal-ifc4.ifc','2026-12-21T12:00:00',('BIM Inspector'),('BIM Inspector'),'','BIM Inspector testes','');
+FILE_SCHEMA(('IFC4'));
+ENDSEC;
+DATA;
+#1=IFCPROJECT('0YvctVUKr0kugbFTf53O9L',$,'Projeto de teste',$,$,$,$,$,$);
+ENDSEC;
+END-ISO-10303-21;

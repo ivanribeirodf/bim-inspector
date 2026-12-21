@@ -9,14 +9,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import br.com.biminspector.model.IfcModelService;
+
 @Service
 @Transactional(readOnly = true)
 public class ProjectService {
 
     private final ProjectRepository repository;
+    private final IfcModelService models;
 
-    public ProjectService(ProjectRepository repository) {
+    public ProjectService(ProjectRepository repository, IfcModelService models) {
         this.repository = repository;
+        this.models = models;
     }
 
     public Page<ProjectResponse> list(String search, Pageable pageable) {
@@ -53,7 +57,9 @@ public class ProjectService {
 
     @Transactional
     public void delete(UUID id) {
-        repository.delete(find(id));
+        Project project = find(id);
+        models.deleteFilesAfterCommit(id);
+        repository.delete(project);
     }
 
     private Project find(UUID id) {

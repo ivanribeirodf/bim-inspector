@@ -66,6 +66,19 @@ jobs:
             -d '{"name":"Projeto CI","code":"CI-001"}' | jq -r .id)
           curl -fsS http://localhost:3000/api/v1/projects/$id | jq -e '.code == "CI-001"'
           curl -fsS -X DELETE http://localhost:3000/api/v1/projects/$id
+      - name: Upload de modelo IFC pelo proxy do frontend
+        run: |
+          id=$(curl -fsS -X POST http://localhost:3000/api/v1/projects \
+            -H 'Content-Type: application/json' \
+            -d '{"name":"Projeto CI upload"}' | jq -r .id)
+          model=$(curl -fsS -F file=@backend/src/test/resources/ifc/minimal-ifc4.ifc \
+            http://localhost:3000/api/v1/projects/$id/models | jq -r .id)
+          curl -fsS http://localhost:3000/api/v1/models/$model | jq -e '.ifcSchema == "IFC4"'
+          curl -fsS http://localhost:3000/api/v1/projects/$id/models | jq -e '.totalElements == 1'
+          echo '%PDF-1.7' > /tmp/falso.ifc
+          test "$(curl -s -o /dev/null -w '%{http_code}' -F file=@/tmp/falso.ifc \
+            http://localhost:3000/api/v1/projects/$id/models)" = 400
+          curl -fsS -X DELETE http://localhost:3000/api/v1/projects/$id
       - if: failure()
         run: docker compose logs
       - if: always()

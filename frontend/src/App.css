@@ -163,7 +163,86 @@ textarea {
 }
 
 .project-name {
+  display: block;
   font-weight: 600;
+}
+
+a.project-name {
+  color: inherit;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 4px;
+  color: #5b6472;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.project-meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 16px 0 0;
+}
+
+.project-meta dt {
+  color: #5b6472;
+}
+
+.project-meta dd {
+  margin: 0;
+}
+
+.upload {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0 24px;
+  padding: 16px;
+  border: 1px dashed #c9ced6;
+  border-radius: 8px;
+  background: #f6f8fa;
+}
+
+.upload label {
+  font-weight: 600;
+}
+
+.upload-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.upload-row input[type='file'] {
+  flex: 1;
+  padding: 6px;
+  background: #fff;
+}
+
+.upload-row input[aria-invalid='true'] {
+  border-color: #cf222e;
+}
+
+.upload-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.upload-progress progress {
+  flex: 1;
+  height: 8px;
+}
+
+.upload .field-error,
+.upload .status {
+  margin: 0;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .actions {

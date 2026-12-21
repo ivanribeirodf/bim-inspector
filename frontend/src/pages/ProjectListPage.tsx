@@ -118,7 +118,9 @@ export function ProjectListPage() {
             {data.content.map((project) => (
               <tr key={project.id}>
                 <td>
-                  <span className="project-name">{project.name}</span>
+                  <Link className="project-name" to={`/projetos/${project.id}`}>
+                    {project.name}
+                  </Link>
                   {project.description && <span className="muted small">{project.description}</span>}
                 </td>
                 <td>{project.code ?? '—'}</td>

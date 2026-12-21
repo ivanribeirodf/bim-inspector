@@ -2,7 +2,7 @@
 
 Plataforma web para inspeção, análise e controle de qualidade de modelos BIM, com foco inicial em arquivos **IFC**.
 
-> Status: fase 2 do MVP (CRUD de projetos). Ver o [plano de desenvolvimento](documentation/architecture.md#plano-de-desenvolvimento).
+> Status: fase 3 do MVP (upload de modelos IFC). Ver o [plano de desenvolvimento](documentation/architecture.md#plano-de-desenvolvimento).
 
 ## Arquitetura
 
@@ -14,13 +14,13 @@ Plataforma web para inspeção, análise e controle de qualidade de modelos BIM,
 | `postgres`   | —             | PostgreSQL 17                              | 5432        | `pg_isready`                     |
 | `storage`    | —             | RustFS (armazenamento de objetos S3)       | 9000 / 9001 | `GET /health`                    |
 
-O `GET /api/v1/health` do backend verifica também o banco, o armazenamento e o BIM Engine. Responde `200` com `status: UP` quando tudo está no ar e `503` com `status: DEGRADED` e o detalhe de cada componente quando algo falha. A aba "Status dos serviços" do frontend mostra esse status. A página inicial lista os projetos, com busca, criação, edição e exclusão (rotas em [documentation/api.md](documentation/api.md)).
+O `GET /api/v1/health` do backend verifica também o banco, o armazenamento e o BIM Engine. Responde `200` com `status: UP` quando tudo está no ar e `503` com `status: DEGRADED` e o detalhe de cada componente quando algo falha. A aba "Status dos serviços" do frontend mostra esse status. A página inicial lista os projetos, com busca, criação, edição e exclusão. Cada projeto tem uma página com o envio de modelos `.ifc` e a lista dos modelos já enviados (rotas em [documentation/api.md](documentation/api.md)).
 
 Mais detalhes em [documentation/architecture.md](documentation/architecture.md).
 
 ### Por que RustFS e não MinIO
 
-O documento de visão previa MinIO. Em 2025 a MinIO deixou de publicar imagens da edição comunitária (Docker Hub e Quay) e arquivou o repositório. Usamos o [RustFS](https://github.com/rustfs/rustfs) (Apache 2.0), que expõe a mesma API S3 e as mesmas portas. O backend vai falar S3 pelo SDK da AWS, então trocar de provedor (RustFS, SeaweedFS, Garage, AWS S3) exige só mudar a configuração.
+O documento de visão previa MinIO. Em 2025 a MinIO deixou de publicar imagens da edição comunitária (Docker Hub e Quay) e arquivou o repositório. Usamos o [RustFS](https://github.com/rustfs/rustfs) (Apache 2.0), que expõe a mesma API S3 e as mesmas portas. O backend fala S3 pelo SDK da AWS, então trocar de provedor (RustFS, SeaweedFS, Garage, AWS S3) exige só mudar a configuração.
 
 ## Como rodar
 
@@ -92,5 +92,5 @@ As migrações ficam em `database/migrations` e seguem o padrão do Flyway (`V<n
 
 ## Próximos passos
 
-1. Fase 3: upload de IFC e gravação no armazenamento S3.
-2. Fase 4: integração backend ↔ BIM Engine com IfcOpenShell.
+1. Fase 4: integração backend ↔ BIM Engine com IfcOpenShell.
+2. Fase 5: extração de propriedades e entidades dos modelos enviados.
