@@ -1,0 +1,87 @@
+name: bim-inspector
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-biminspector}
+      POSTGRES_USER: ${POSTGRES_USER:-biminspector}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-biminspector}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  storage:
+    # Armazenamento de objetos compatível com S3. O documento previa MinIO, mas a MinIO
+    # retirou as imagens públicas e arquivou o projeto; RustFS é um substituto direto.
+    image: rustfs/rustfs:1.1.0
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-biminspector}
+      RUSTFS_SECRET_KEY: ${STORAGE_SECRET_KEY:-biminspector-dev}
+    ports:
+      - "${STORAGE_API_PORT:-9000}:9000"
+      - "${STORAGE_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - storage-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  bim-engine:
+    build:
+      context: ./bim-engine
+    ports:
+      - "${BIM_ENGINE_PORT:-8000}:8000"
+    # Limites de recursos para o processamento de IFC (seção 10 do documento).
+    mem_limit: 2g
+    cpus: 2
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-biminspector}
+      DB_USER: ${POSTGRES_USER:-biminspector}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-biminspector}
+      STORAGE_URL: http://storage:9000
+      STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-biminspector}
+      STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:-biminspector-dev}
+      STORAGE_BUCKET: ${STORAGE_BUCKET:-bim-models}
+      BIM_ENGINE_URL: http://bim-engine:8000
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
+      bim-engine:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  storage-data:
