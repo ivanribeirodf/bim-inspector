@@ -34,14 +34,24 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
 }
 
 async function toApiError(response: Response): Promise<ApiError> {
+  return problemToApiError(response.status, await response.text())
+}
+
+/** Monta o ApiError a partir do corpo problem+json. Corpo vazio ou não JSON vira mensagem genérica. */
+export function problemToApiError(status: number, body: string): ApiError {
   let problem: ProblemDetail = {}
   try {
-    problem = (await response.json()) as ProblemDetail
+    problem = JSON.parse(body) as ProblemDetail
   } catch {
     // Corpo vazio ou não JSON (por exemplo, erro do proxy).
   }
-  const message = problem.detail ?? problem.title ?? `Falha na requisição (HTTP ${response.status})`
-  return new ApiError(response.status, message, problem.errors ?? {})
+  const message = problem.detail ?? problem.title ?? defaultMessage(status)
+  return new ApiError(status, message, problem.errors ?? {})
+}
+
+function defaultMessage(status: number): string {
+  if (status === 413) return 'O arquivo passa do tamanho máximo aceito pelo servidor'
+  return `Falha na requisição (HTTP ${status})`
 }
 
 export function errorMessage(err: unknown): string {

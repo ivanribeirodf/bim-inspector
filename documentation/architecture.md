@@ -53,15 +53,17 @@
 ### Armazenamento de objetos
 
 - RustFS, compatível com a API S3 (substitui o MinIO previsto originalmente; ver README).
-- Bucket padrão: `bim-models` (será criado pelo backend na fase 3).
+- Bucket padrão: `bim-models`, criado pelo backend no primeiro upload se ainda não existir.
+- Chave de cada modelo: `projects/{projectId}/models/{modelId}.ifc`. O nome original do arquivo fica só no banco, para que nada vindo do usuário entre na chave.
+- O backend grava o arquivo antes do registro no banco. Se o registro falhar, o objeto é removido; ao excluir um projeto, os arquivos dos seus modelos são removidos depois do commit.
 
 ## Plano de desenvolvimento
 
 | Fase | Entrega                                 | Status      |
 | ---- | --------------------------------------- | ----------- |
 | 1    | Ambiente, repositório e infraestrutura  | Concluída   |
-| 2    | CRUD de projetos e persistência         | Em revisão  |
-| 3    | Upload IFC e armazenamento S3           | A fazer     |
+| 2    | CRUD de projetos e persistência         | Concluída   |
+| 3    | Upload IFC e armazenamento S3           | Em revisão  |
 | 4    | Integração Python/IfcOpenShell          | A fazer     |
 | 5    | Extração de propriedades e entidades    | A fazer     |
 | 6    | Regras básicas de validação             | A fazer     |

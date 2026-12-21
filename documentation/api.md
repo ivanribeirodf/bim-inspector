@@ -12,8 +12,9 @@ Base: `/api/v1`. A documentação interativa fica em `http://localhost:8080/swag
 | GET    | `/api/v1/projects/{id}`          | Consultar projeto       | Implementado   |
 | PUT    | `/api/v1/projects/{id}`          | Atualizar projeto       | Implementado   |
 | DELETE | `/api/v1/projects/{id}`          | Excluir projeto         | Implementado   |
-| POST   | `/api/v1/projects/{id}/models`   | Enviar modelo IFC       | Fase 3         |
-| GET    | `/api/v1/models/{id}`            | Consultar modelo        | Fase 3         |
+| POST   | `/api/v1/projects/{id}/models`   | Enviar modelo IFC       | Implementado   |
+| GET    | `/api/v1/projects/{id}/models`   | Listar modelos          | Implementado   |
+| GET    | `/api/v1/models/{id}`            | Consultar modelo        | Implementado   |
 | POST   | `/api/v1/models/{id}/analyses`   | Solicitar análise       | Fase 4         |
 | GET    | `/api/v1/analyses/{id}`          | Consultar resultado     | Fase 4         |
 
@@ -96,7 +97,53 @@ O `POST` responde `201` com o projeto e o cabeçalho `Location`; o `PUT` substit
 
 ### `GET /api/v1/projects/{id}` e `DELETE /api/v1/projects/{id}`
 
-`GET` responde `200` com o projeto; `DELETE` responde `204`. Ambos respondem `404` se o projeto não existe e `400` se o id não é um UUID.
+`GET` responde `200` com o projeto; `DELETE` responde `204`. Ambos respondem `404` se o projeto não existe e `400` se o id não é um UUID. Excluir um projeto exclui também os seus modelos e os arquivos deles no armazenamento.
+
+## Modelos IFC
+
+### `POST /api/v1/projects/{id}/models`
+
+Recebe `multipart/form-data` com o arquivo no campo `file`.
+
+```bash
+curl -F file=@aurora-arquitetura.ifc http://localhost:8080/api/v1/projects/{id}/models
+```
+
+Validações (seção 10 do documento de visão: não confiar só na extensão):
+
+| O que              | Regra                                                                                     | Erro  |
+| ------------------ | ----------------------------------------------------------------------------------------- | ----- |
+| Extensão           | `.ifc`. `.ifczip` e `.ifcxml` ainda não são aceitos                                        | `400` |
+| Nome               | Até 255 caracteres; caminhos enviados pelo navegador são descartados                        | `400` |
+| Tamanho            | Maior que zero e até `UPLOAD_MAX_FILE_SIZE` (padrão 500 MB)                                 | `400` / `413` |
+| Conteúdo (início)  | Texto, sem bytes binários, começando com `ISO-10303-21;` e uma seção `HEADER` com `FILE_DESCRIPTION`, `FILE_NAME` e `FILE_SCHEMA`, terminada por `ENDSEC;` nos primeiros 64 KB | `400` |
+| Esquema            | `FILE_SCHEMA` declara IFC2X3, IFC4 ou IFC4X1 a IFC4X3 (com sufixos como `IFC4X3_ADD2`)      | `400` |
+| Conteúdo (fim)     | Termina com `END-ISO-10303-21;`, o que barra arquivos cortados no meio                      | `400` |
+
+Responde `201` com o modelo e `Location: /api/v1/models/{id}`:
+
+```json
+{
+  "id": "5c3a1d7e-2b4f-4e6a-9c8d-1f2e3a4b5c6d",
+  "projectId": "fee8cc3d-e7d5-4b1f-9bdb-bfa21be9338b",
+  "originalFilename": "aurora-arquitetura.ifc",
+  "sizeBytes": 18734211,
+  "sha256": "9f2c…",
+  "ifcSchema": "IFC4",
+  "status": "UPLOADED",
+  "uploadedAt": "2026-12-21T17:20:41.118302Z"
+}
+```
+
+Outros erros: `404` se o projeto não existe e `503` se o armazenamento de objetos está fora do ar. O `sha256` é calculado pelo backend sobre os bytes gravados.
+
+### `GET /api/v1/projects/{id}/models`
+
+Lista paginada dos modelos do projeto, do envio mais recente para o mais antigo. Parâmetros `page` e `size` (padrão 20, máximo 100), no mesmo formato de página dos projetos. `404` se o projeto não existe.
+
+### `GET /api/v1/models/{id}`
+
+`200` com o modelo, `404` se não existe.
 
 ## BIM Engine
 

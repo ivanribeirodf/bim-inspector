@@ -47,3 +47,12 @@ bim-inspector:
     storage-health-path: /health
     bim-engine-url: ${BIM_ENGINE_URL:http://localhost:8000}
     health-timeout: 2s
+  storage:
+    url: ${STORAGE_URL:http://localhost:9000}
+    access-key: ${STORAGE_ACCESS_KEY:biminspector}
+    secret-key: ${STORAGE_SECRET_KEY:biminspector-dev}
+    bucket: ${STORAGE_BUCKET:bim-models}
+  models:
+    # Mesmo valor do limite do multipart acima; o nginx do frontend usa 500m.
+    max-file-size: ${UPLOAD_MAX_FILE_SIZE:500MB}
+    max-header-size: 64KB
