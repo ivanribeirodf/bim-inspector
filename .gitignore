@@ -1,0 +1,21 @@
+# Ambiente
+.env
+
+# Java / Maven
+backend/target/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/dist/
+
+# IDEs e sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
