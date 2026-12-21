@@ -75,6 +75,15 @@ jobs:
             http://localhost:3000/api/v1/projects/$id/models | jq -r .id)
           curl -fsS http://localhost:3000/api/v1/models/$model | jq -e '.ifcSchema == "IFC4"'
           curl -fsS http://localhost:3000/api/v1/projects/$id/models | jq -e '.totalElements == 1'
+          # Análise pelo BIM Engine real (IfcOpenShell lendo o arquivo do RustFS).
+          run=$(curl -fsS -X POST http://localhost:3000/api/v1/models/$model/analyses | jq -r .id)
+          for i in $(seq 1 60); do
+            status=$(curl -fsS http://localhost:3000/api/v1/analyses/$run | jq -r .status)
+            [ "$status" = SUCCEEDED ] || [ "$status" = FAILED ] && break
+            sleep 1
+          done
+          curl -fsS http://localhost:3000/api/v1/analyses/$run | tee /tmp/analise.json | jq -e \
+            '.status == "SUCCEEDED" and .metadata.schema == "IFC4" and .engineVersion != null and .metadata.project.name == "Projeto de teste"'
           echo '%PDF-1.7' > /tmp/falso.ifc
           test "$(curl -s -o /dev/null -w '%{http_code}' -F file=@/tmp/falso.ifc \
             http://localhost:3000/api/v1/projects/$id/models)" = 400

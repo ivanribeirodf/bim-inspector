@@ -2,7 +2,7 @@
 
 Plataforma web para inspeção, análise e controle de qualidade de modelos BIM, com foco inicial em arquivos **IFC**.
 
-> Status: fase 3 do MVP (upload de modelos IFC). Ver o [plano de desenvolvimento](documentation/architecture.md#plano-de-desenvolvimento).
+> Status: fase 4 do MVP (análise dos modelos com IfcOpenShell). Ver o [plano de desenvolvimento](documentation/architecture.md#plano-de-desenvolvimento).
 
 ## Arquitetura
 
@@ -14,7 +14,7 @@ Plataforma web para inspeção, análise e controle de qualidade de modelos BIM,
 | `postgres`   | —             | PostgreSQL 17                              | 5432        | `pg_isready`                     |
 | `storage`    | —             | RustFS (armazenamento de objetos S3)       | 9000 / 9001 | `GET /health`                    |
 
-O `GET /api/v1/health` do backend verifica também o banco, o armazenamento e o BIM Engine. Responde `200` com `status: UP` quando tudo está no ar e `503` com `status: DEGRADED` e o detalhe de cada componente quando algo falha. A aba "Status dos serviços" do frontend mostra esse status. A página inicial lista os projetos, com busca, criação, edição e exclusão. Cada projeto tem uma página com o envio de modelos `.ifc` e a lista dos modelos já enviados (rotas em [documentation/api.md](documentation/api.md)).
+O `GET /api/v1/health` do backend verifica também o banco, o armazenamento e o BIM Engine. Responde `200` com `status: UP` quando tudo está no ar e `503` com `status: DEGRADED` e o detalhe de cada componente quando algo falha. A aba "Status dos serviços" do frontend mostra esse status. A página inicial lista os projetos, com busca, criação, edição e exclusão. Cada projeto tem uma página com o envio de modelos `.ifc` e a lista dos modelos já enviados. Cada modelo tem uma página com o botão "Analisar modelo": o BIM Engine abre o arquivo com o IfcOpenShell, num processo isolado e com limites de memória, CPU e tempo, e a página mostra esquema, aplicação de origem, autoria e a contagem de elementos por classe, além do histórico de análises (rotas em [documentation/api.md](documentation/api.md)).
 
 Mais detalhes em [documentation/architecture.md](documentation/architecture.md).
 
@@ -92,5 +92,5 @@ As migrações ficam em `database/migrations` e seguem o padrão do Flyway (`V<n
 
 ## Próximos passos
 
-1. Fase 4: integração backend ↔ BIM Engine com IfcOpenShell.
-2. Fase 5: extração de propriedades e entidades dos modelos enviados.
+1. Fase 5: extração de propriedades e entidades dos modelos enviados.
+2. Fase 6: regras básicas de validação.

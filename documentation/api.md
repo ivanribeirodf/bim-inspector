@@ -15,8 +15,9 @@ Base: `/api/v1`. A documentação interativa fica em `http://localhost:8080/swag
 | POST   | `/api/v1/projects/{id}/models`   | Enviar modelo IFC       | Implementado   |
 | GET    | `/api/v1/projects/{id}/models`   | Listar modelos          | Implementado   |
 | GET    | `/api/v1/models/{id}`            | Consultar modelo        | Implementado   |
-| POST   | `/api/v1/models/{id}/analyses`   | Solicitar análise       | Fase 4         |
-| GET    | `/api/v1/analyses/{id}`          | Consultar resultado     | Fase 4         |
+| POST   | `/api/v1/models/{id}/analyses`   | Solicitar análise       | Implementado   |
+| GET    | `/api/v1/models/{id}/analyses`   | Listar análises         | Implementado   |
+| GET    | `/api/v1/analyses/{id}`          | Consultar resultado     | Implementado   |
 
 ## `GET /api/v1/health`
 
@@ -145,6 +146,55 @@ Lista paginada dos modelos do projeto, do envio mais recente para o mais antigo.
 
 `200` com o modelo, `404` se não existe.
 
+## Análises
+
+### `POST /api/v1/models/{id}/analyses`
+
+Registra a análise e responde `202 Accepted` na hora, com `Location: /api/v1/analyses/{analysisId}` e a execução em `PENDING`. O BIM Engine abre o modelo em segundo plano. Se o modelo já tem uma análise em `PENDING` ou `RUNNING`, devolve essa em vez de criar outra. `404` se o modelo não existe; `503` se a fila de análises está cheia.
+
+### `GET /api/v1/analyses/{id}`
+
+`200` com a execução; `404` se não existe. O cliente consulta até `status` ser `SUCCEEDED` ou `FAILED`.
+
+```json
+{
+  "id": "5397b468-0d45-44af-b555-ce7cf3e3174c",
+  "modelId": "21b2c3b0-887c-4916-8d26-095cd15db410",
+  "status": "SUCCEEDED",
+  "requestedAt": "2026-12-21T19:00:38.512Z",
+  "startedAt": "2026-12-21T19:00:38.530Z",
+  "finishedAt": "2026-12-21T19:00:38.828Z",
+  "engineVersion": "0.2.0",
+  "ifcopenshellVersion": "0.9.0.post1",
+  "durationMs": 298,
+  "errorCode": null,
+  "errorMessage": null,
+  "metadata": {
+    "schema": "IFC4",
+    "schemaIdentifier": "IFC4",
+    "header": {
+      "name": "pequeno-ifc4.ifc", "timeStamp": "2026-12-21T12:00:00",
+      "authors": ["Ana Souza"], "organizations": ["Escritorio Exemplo"],
+      "preprocessorVersion": "IfcOpenShell 0.8", "originatingSystem": "Ferramenta Exemplo 2026",
+      "authorization": null, "description": ["ViewDefinition [ReferenceView_V1.2]"]
+    },
+    "applications": [{ "name": "Ferramenta Exemplo", "version": "2026.1", "identifier": "FERR-EX", "developer": "Fornecedor Exemplo" }],
+    "authors": [{ "person": "Ana Souza", "organization": "Escritorio Exemplo" }],
+    "project": { "globalId": "0YvctVUKr0kugbFTf53O9L", "name": "Edificio Aurora", "longName": "Torre A", "description": "Projeto executivo", "phase": "Executivo" },
+    "totalEntities": 23,
+    "totalProducts": 9,
+    "productCounts": [{ "type": "IfcWall", "count": 3 }, { "type": "IfcBuildingStorey", "count": 2 }],
+    "entityCounts": [{ "type": "IfcRelAggregates", "count": 3 }, { "type": "IfcWall", "count": 3 }]
+  }
+}
+```
+
+Em `FAILED`, `metadata` é `null` e `errorCode` diz o motivo: os códigos do BIM Engine (`INVALID_IFC`, `RESOURCE_LIMIT`, `TIMEOUT`, `MODEL_NOT_FOUND`, `CHECKSUM_MISMATCH`, `FILE_TOO_LARGE`, `STORAGE_UNAVAILABLE`, `BUSY`), `ENGINE_UNAVAILABLE` (motor fora do ar), `ENGINE_ERROR` (resposta inesperada) ou `INTERRUPTED` (backend reiniciou durante a análise).
+
+### `GET /api/v1/models/{id}/analyses`
+
+Lista paginada das análises do modelo, da mais recente para a mais antiga (`page`, `size`). `404` se o modelo não existe.
+
 ## BIM Engine
 
 Serviço interno, chamado só pelo backend. Documentação em `http://localhost:8000/docs`.
@@ -152,3 +202,4 @@ Serviço interno, chamado só pelo backend. Documentação em `http://localhost:
 | Método | Endpoint  | Descrição                                               |
 | ------ | --------- | ------------------------------------------------------- |
 | GET    | `/health` | Status, versão do serviço, do Python e do IfcOpenShell  |
+| POST   | `/v1/inspections` | Corpo `{"storage_key": "...", "sha256": "..."}`. Lê o modelo do armazenamento e devolve os metadados (`snake_case`) com `engine_version` e `ifcopenshell_version`. Erros: `{"code", "message", "engine_version"}` |

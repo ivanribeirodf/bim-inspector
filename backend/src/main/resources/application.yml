@@ -56,3 +56,8 @@ bim-inspector:
     # Mesmo valor do limite do multipart acima; o nginx do frontend usa 500m.
     max-file-size: ${UPLOAD_MAX_FILE_SIZE:500MB}
     max-header-size: 64KB
+  analysis:
+    # Prazo para o BIM Engine responder; maior que BIM_ENGINE_TIMEOUT_SECONDS mais o download.
+    engine-timeout: ${ANALYSIS_ENGINE_TIMEOUT:15m}
+    concurrency: ${ANALYSIS_CONCURRENCY:2}
+    queue-capacity: ${ANALYSIS_QUEUE_CAPACITY:20}

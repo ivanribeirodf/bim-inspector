@@ -210,13 +210,16 @@ export function ProjectDetailPage() {
                 <th>Esquema</th>
                 <th>Tamanho</th>
                 <th>Enviado em</th>
+                <th />
               </tr>
             </thead>
             <tbody>
               {models.content.map((model) => (
                 <tr key={model.id}>
                   <td>
-                    <span className="project-name">{model.originalFilename}</span>
+                    <Link className="project-name" to={`/modelos/${model.id}`}>
+                      {model.originalFilename}
+                    </Link>
                     <span className="muted small mono" title={`SHA-256 ${model.sha256}`}>
                       SHA-256 {model.sha256.slice(0, 12)}…
                     </span>
@@ -224,6 +227,11 @@ export function ProjectDetailPage() {
                   <td>{model.ifcSchema}</td>
                   <td>{formatBytes(model.sizeBytes)}</td>
                   <td>{dateFormat.format(new Date(model.uploadedAt))}</td>
+                  <td>
+                    <Link className="button" to={`/modelos/${model.id}`}>
+                      Analisar
+                    </Link>
+                  </td>
                 </tr>
               ))}
             </tbody>
