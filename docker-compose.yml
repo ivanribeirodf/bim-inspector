@@ -43,11 +43,35 @@ services:
   bim-engine:
     build:
       context: ./bim-engine
+    environment:
+      BIM_ENGINE_STORAGE_URL: http://storage:9000
+      BIM_ENGINE_STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-biminspector}
+      BIM_ENGINE_STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:-biminspector-dev}
+      BIM_ENGINE_STORAGE_BUCKET: ${STORAGE_BUCKET:-bim-models}
+      # Limites de cada análise, aplicados ao processo filho que abre o IFC.
+      BIM_ENGINE_MAX_FILE_SIZE_MB: ${BIM_ENGINE_MAX_FILE_SIZE_MB:-500}
+      BIM_ENGINE_MEMORY_LIMIT_MB: ${BIM_ENGINE_MEMORY_LIMIT_MB:-1536}
+      BIM_ENGINE_CPU_TIME_LIMIT_SECONDS: ${BIM_ENGINE_CPU_TIME_LIMIT_SECONDS:-300}
+      BIM_ENGINE_TIMEOUT_SECONDS: ${BIM_ENGINE_TIMEOUT_SECONDS:-600}
+      BIM_ENGINE_MAX_CONCURRENT_INSPECTIONS: ${BIM_ENGINE_MAX_CONCURRENT_INSPECTIONS:-2}
     ports:
       - "${BIM_ENGINE_PORT:-8000}:8000"
-    # Limites de recursos para o processamento de IFC (seção 10 do documento).
+    # Limites e isolamento do contêiner (seção 10 do documento). Cada análise roda ainda num
+    # processo separado com limites próprios de memória, CPU e tempo.
     mem_limit: 2g
     cpus: 2
+    pids_limit: 256
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    volumes:
+      - bim-engine-work:/work
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      storage:
+        condition: service_healthy
 
   backend:
     build:
@@ -85,3 +109,4 @@ services:
 volumes:
   postgres-data:
   storage-data:
+  bim-engine-work:

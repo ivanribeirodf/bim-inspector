@@ -58,6 +58,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.PAYLOAD_TOO_LARGE, "Arquivo grande demais", e.getMessage());
     }
 
+    @ExceptionHandler(ServiceUnavailableException.class)
+    ProblemDetail handleServiceUnavailable(ServiceUnavailableException e) {
+        return problem(HttpStatus.SERVICE_UNAVAILABLE, "Serviço ocupado", e.getMessage());
+    }
+
     @ExceptionHandler(StorageException.class)
     ProblemDetail handleStorage(StorageException e) {
         log.error("Falha no armazenamento de objetos", e);

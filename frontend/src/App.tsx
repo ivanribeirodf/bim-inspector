@@ -1,5 +1,6 @@
 import { NavLink, Navigate, Route, Routes } from 'react-router'
 import { HealthPage } from './pages/HealthPage'
+import { ModelDetailPage } from './pages/ModelDetailPage'
 import { ProjectDetailPage } from './pages/ProjectDetailPage'
 import { ProjectFormPage } from './pages/ProjectFormPage'
 import { ProjectListPage } from './pages/ProjectListPage'
@@ -23,6 +24,7 @@ function App() {
         <Route path="/projetos/novo" element={<ProjectFormPage />} />
         <Route path="/projetos/:id" element={<ProjectDetailPage />} />
         <Route path="/projetos/:id/editar" element={<ProjectFormPage />} />
+        <Route path="/modelos/:id" element={<ModelDetailPage />} />
         <Route path="/status" element={<HealthPage />} />
         <Route path="*" element={<p className="muted">Página não encontrada.</p>} />
       </Routes>
